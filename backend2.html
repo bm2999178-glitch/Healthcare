@@ -1,0 +1,38 @@
+const express = require("express");
+const mongoose = require("mongoose");
+const cors = require("cors");
+
+const app = express();
+app.use(express.json());
+app.use(cors());
+
+mongoose.connect("mongodb://127.0.0.1:27017/medical");
+
+const userSchema = new mongoose.Schema({
+  records: [String]
+});
+
+const User = mongoose.model("User", userSchema);
+
+// Upload record
+app.post("/record", async (req, res) => {
+  const { record } = req.body;
+
+  const user = await User.findOne();
+  if (!user) {
+    user = new User({ records: [] });
+  }
+
+  user.records.push(record);
+  await user.save();
+
+  res.send("Record saved");
+});
+
+// Get records
+app.get("/records", async (req, res) => {
+  const user = await User.findOne();
+  res.json(user ? user.records : []);
+});
+
+app.listen(5000, () => console.log("Server running on 5000"));
